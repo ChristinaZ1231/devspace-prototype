@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevSpace 后台管理原型</title>
+  <style>
+    :root{
+      --primary:#6C5CE7;--primary2:#8D7DF0;--dark:#171923;--bg:#F6F7FB;
+      --card:#fff;--text:#202431;--muted:#7B8190;--border:#E7E9F0;
+      --success:#1FBF75;--warning:#F4B740;--danger:#EF5B5B;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}
+    .hidden{display:none!important}
+    .login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#F1EEFF,#fff);padding:24px}
+    .login-card{width:min(430px,100%);background:#fff;border:1px solid var(--border);border-radius:22px;padding:32px;box-shadow:0 20px 60px rgba(38,30,89,.12)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+    .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}
+    h1,h2,h3,p{margin-top:0}.login-card p{color:var(--muted)}
+    .field{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}.field label{font-size:13px;font-weight:650}
+    .input,.textarea,.select{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;background:#fff;outline:none}
+    .input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,92,231,.1)}
+    .textarea{min-height:120px;resize:vertical}
+    .btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:10px}
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn.danger{color:var(--danger)}.btn.success{color:var(--success)}.btn.block{width:100%;padding:13px}
+    .hint{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:250px;background:var(--dark);color:#fff;position:fixed;inset:0 auto 0 0;padding:22px 16px;overflow-y:auto}
+    .side-brand{display:flex;align-items:center;gap:12px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .side-brand h2{margin:0;font-size:18px}.side-brand small{color:#9DA4B5}
+    .nav-title{font-size:11px;color:#737A8C;padding:18px 12px 7px}
+    .nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#C9CED9;padding:12px;border-radius:10px;text-align:left;margin:3px 0}
+    .nav-item:hover,.nav-item.active{background:#2A2E3B;color:#fff}
+    .main{margin-left:250px;width:calc(100% - 250px)}
+    .topbar{height:70px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:10}
+    .topbar h2{margin:0;font-size:20px}.top-actions{display:flex;align-items:center;gap:10px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#ECE9FF;color:var(--primary);display:grid;place-items:center;font-weight:700}
+    .content{padding:26px}.page{display:none}.page.active{display:block}
+    .grid{display:grid;gap:18px}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 5px 18px rgba(27,30,42,.04)}
+    .metric-label{font-size:13px;color:var(--muted)}.metric-value{font-size:30px;font-weight:760;margin:9px 0}.metric-note{font-size:12px;color:var(--success)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 13px}.section-head h3{margin:0;font-size:18px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .table-wrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;min-width:780px}.table th,.table td{padding:13px 11px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}.table th{font-size:12px;color:var(--muted)}
+    .tag,.status{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px}.tag{background:#F0EEFF;color:var(--primary)}
+    .published,.approved{background:#EAFBF3;color:#15965A}.draft,.pending{background:#FFF5DD;color:#B17A00}.offline{background:#F2F3F7;color:#6F7583}.rejected{background:#FDECEC;color:#B23D3D}
+    .chart{height:220px;display:flex;align-items:flex-end;gap:14px;padding:20px 8px 28px}.bar{flex:1;background:linear-gradient(180deg,var(--primary2),var(--primary));border-radius:9px 9px 4px 4px;position:relative}.bar span{position:absolute;bottom:-23px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted)}
+    .editor{display:grid;grid-template-columns:1.4fr .85fr;gap:18px}.editor-area{min-height:430px}
+    .note{background:#FFF9E8;border:1px solid #F6E4A7;padding:12px 14px;border-radius:10px;color:#7C6411;font-size:13px}
+    .settings{display:grid;gap:16px}.switch-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+    .switch{width:44px;height:24px;border-radius:999px;background:#D7D9E1;position:relative}.switch.on{background:var(--primary)}.switch:after{content:"";width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;box-shadow:0 1px 3px rgba(0,0,0,.18)}.switch.on:after{left:23px}
+    .modal-mask{position:fixed;inset:0;background:rgba(17,19,27,.45);display:grid;place-items:center;z-index:100;padding:20px}.modal{width:min(480px,100%);background:#fff;border-radius:16px;padding:22px}.modal p{color:var(--muted);line-height:1.6}
+    @media(max-width:1000px){.grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.editor{grid-template-columns:1fr}}
+    @media(max-width:760px){.sidebar{position:static;width:100%}.app{display:block}.main{margin-left:0;width:100%}.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.content{padding:16px}}
+  </style>
+</head>
+<body>
+<section id="loginPage" class="login">
+  <div class="login-card">
+    <div class="brand"><div class="logo">D</div><div><h1>DevSpace 后台</h1><p>管理员内容管理系统</p></div></div>
+    <div class="field"><label>管理员账号</label><input id="account" class="input" value="admin"></div>
+    <div class="field"><label>密码</label><input id="password" type="password" class="input" value="123456"></div>
+    <button class="btn primary block" onclick="login()">登录后台</button>
+    <div class="hint">演示账号：admin / 123456</div>
+  </div>
+</section>
+
+<div id="adminApp" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><div class="logo">D</div><div><h2>DevSpace</h2><small>后台管理系统</small></div></div>
+    <div class="nav-title">数据</div>
+    <button class="nav-item active" data-page="dashboard">◫ 数据概览</button>
+    <div class="nav-title">内容</div>
+    <button class="nav-item" data-page="articles">✎ 文章管理</button>
+    <button class="nav-item" data-page="editor">＋ 新建文章</button>
+    <button class="nav-item" data-page="comments">☵ 评论审核</button>
+    <button class="nav-item" data-page="taxonomy">▦ 分类与标签</button>
+    <button class="nav-item" data-page="trash">⌫ 回收站</button>
+    <div class="nav-title">系统</div>
+    <button class="nav-item" data-page="settings">⚙ 站点设置</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="pageTitle">数据概览</h2>
+      <div class="top-actions"><button class="btn">预览前台</button><div class="avatar">C</div><button class="btn" onclick="logout()">退出</button></div>
+    </header>
+
+    <div class="content">
+      <section id="dashboard" class="page active">
+        <div class="grid grid-4">
+          <div class="card"><div class="metric-label">近 7 日 PV</div><div class="metric-value">3,286</div><div class="metric-note">↑ 12.6%</div></div>
+          <div class="card"><div class="metric-label">近 7 日 UV</div><div class="metric-value">1,428</div><div class="metric-note">↑ 8.2%</div></div>
+          <div class="card"><div class="metric-label">已发布文章</div><div class="metric-value">26</div><div class="metric-note">本月新增 4 篇</div></div>
+          <div class="card"><div class="metric-label">待审核评论</div><div class="metric-value">8</div><div class="metric-note" style="color:var(--warning)">需要处理</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div><div class="section-head"><h3>近 7 日访问趋势</h3></div><div class="card"><div class="chart">
+            <div class="bar" style="height:42%"><span>周一</span></div><div class="bar" style="height:58%"><span>周二</span></div><div class="bar" style="height:51%"><span>周三</span></div><div class="bar" style="height:76%"><span>周四</span></div><div class="bar" style="height:66%"><span>周五</span></div><div class="bar" style="height:90%"><span>周六</span></div><div class="bar" style="height:80%"><span>周日</span></div>
+          </div></div></div>
+          <div><div class="section-head"><h3>AI 使用情况</h3></div><div class="grid grid-2">
+            <div class="card"><div class="metric-label">摘要生成</div><div class="metric-value">42</div></div>
+            <div class="card"><div class="metric-label">标签推荐</div><div class="metric-value">37</div></div>
+            <div class="card"><div class="metric-label">采用率</div><div class="metric-value">62%</div></div>
+            <div class="card"><div class="metric-label">平均响应</div><div class="metric-value">1.8s</div></div>
+          </div></div>
+        </div>
+        <div class="section-head"><h3>热门文章</h3></div>
+        <div class="card table-wrap"><table class="table">
+          <tr><th>排名</th><th>文章标题</th><th>阅读量</th><th>评论</th><th>状态</th></tr>
+          <tr><td>1</td><td>如何写一份清晰可执行的 PRD</td><td>932</td><td>18</td><td><span class="status published">已发布</span></td></tr>
+          <tr><td>2</td><td>从零搭建一个响应式个人博客</td><td>821</td><td>12</td><td><span class="status published">已发布</span></td></tr>
+          <tr><td>3</td><td>用 AI 提高技术写作效率</td><td>756</td><td>9</td><td><span class="status published">已发布</span></td></tr>
+        </table></div>
+      </section>
+
+      <section id="articles" class="page">
+        <div class="section-head"><div><h3>文章管理</h3><p>管理文章状态、分类、阅读量和发布时间</p></div><button class="btn primary" onclick="openPage('editor')">＋ 新建文章</button></div>
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:14px"><input class="input" style="max-width:260px" placeholder="搜索文章标题"><select class="select" style="width:150px"><option>全部状态</option><option>已发布</option><option>草稿</option><option>已下线</option></select><select class="select" style="width:150px"><option>全部分类</option><option>产品设计</option><option>前端开发</option><option>AI 工具</option></select></div>
+          <div class="table-wrap"><table class="table">
+            <tr><th>标题</th><th>状态</th><th>分类</th><th>更新时间</th><th>阅读量</th><th>操作</th></tr>
+            <tr><td>如何写一份清晰可执行的 PRD</td><td><span class="status published">已发布</span></td><td>产品设计</td><td>2026-07-27</td><td>932</td><td><button class="btn" onclick="openPage('editor')">编辑</button> <button class="btn">下线</button></td></tr>
+            <tr><td>Markdown 技术写作入门</td><td><span class="status draft">草稿</span></td><td>技术写作</td><td>2026-07-26</td><td>0</td><td><button class="btn" onclick="openPage('editor')">编辑</button> <button class="btn primary">发布</button></td></tr>
+            <tr><td>旧版博客迁移记录</td><td><span class="status offline">已下线</span></td><td>开发日志</td><td>2026-07-18</td><td>412</td><td><button class="btn">重新发布</button> <button class="btn danger" onclick="showModal()">删除</button></td></tr>
+          </table></div>
+        </div>
+      </section>
+
+      <section id="editor" class="page">
+        <div class="section-head"><div><h3>文章编辑</h3><p>支持 Markdown、自动保存、预览和 AI 辅助</p></div><div class="toolbar"><button class="btn">保存草稿</button><button class="btn">预览</button><button class="btn primary" onclick="alert('发布校验通过，文章已发布')">发布文章</button></div></div>
+        <div class="editor">
+          <div class="card">
+            <div class="field"><label>标题</label><input class="input" value="如何写一份清晰可执行的 PRD"></div>
+            <div class="field"><label>摘要</label><textarea class="textarea">从产品目标、用户流程、功能规则到验收标准，拆解一份可执行 PRD 的核心结构。</textarea></div>
+            <div class="toolbar" style="margin-bottom:15px"><button class="btn" onclick="document.getElementById('aiTip').classList.remove('hidden')">✨ AI 生成摘要</button><button class="btn" onclick="document.getElementById('aiTip').classList.remove('hidden')">✨ AI 推荐标签</button></div>
+            <div id="aiTip" class="note hidden" style="margin-bottom:15px">AI 已生成建议结果，确认后才会写入文章字段。</div>
+            <div class="field"><label>Markdown 正文</label><textarea class="textarea editor-area"># 如何写一份清晰可执行的 PRD
+
+一份好的 PRD 不只是功能清单，它需要让产品、设计、研发和测试形成一致理解。
+
+## 1. 明确产品目标
+
+说明产品解决什么问题、服务哪些用户，以及 MVP 阶段需要验证什么。</textarea></div>
+            <small style="color:var(--muted)">已自动保存 · 16:30</small>
+          </div>
+          <div class="card">
+            <div class="field"><label>Slug</label><input class="input" value="how-to-write-a-prd"></div>
+            <div class="field"><label>分类</label><select class="select"><option>产品设计</option><option>前端开发</option><option>AI 工具</option></select></div>
+            <div class="field"><label>标签</label><input class="input" value="PRD, 产品经理, 需求分析"></div>
+            <div class="field"><label>封面图</label><button class="btn">上传图片</button></div>
+            <div class="field"><label>SEO 标题</label><input class="input" value="如何写一份清晰可执行的 PRD"></div>
+            <div class="field"><label>SEO 描述</label><textarea class="textarea" style="min-height:90px">学习 PRD 的核心结构、功能规则和验收标准。</textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="comments" class="page">
+        <div class="section-head"><div><h3>评论审核</h3><p>评论采用先审后发</p></div></div>
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:14px"><select class="select" style="width:150px"><option>待审核</option><option>已通过</option><option>已拒绝</option><option>垃圾评论</option></select><input class="input" style="max-width:250px" placeholder="搜索评论内容或昵称"></div>
+          <div class="table-wrap"><table class="table">
+            <tr><th>评论内容</th><th>昵称</th><th>所属文章</th><th>状态</th><th>时间</th><th>操作</th></tr>
+            <tr><td>这篇文章讲得很清楚。</td><td>Alex</td><td>如何写一份清晰可执行的 PRD</td><td><span class="status pending">待审核</span></td><td>16:02</td><td><button class="btn success">通过</button> <button class="btn danger">拒绝</button></td></tr>
+            <tr><td>期待后续的原型教程。</td><td>Mei</td><td>如何写一份清晰可执行的 PRD</td><td><span class="status pending">待审核</span></td><td>15:47</td><td><button class="btn success">通过</button> <button class="btn danger">拒绝</button></td></tr>
+            <tr><td>感谢分享。</td><td>Kevin</td><td>Markdown 技术写作入门</td><td><span class="status approved">已通过</span></td><td>昨日</td><td><button class="btn danger">删除</button></td></tr>
+          </table></div>
+        </div>
+      </section>
+
+      <section id="taxonomy" class="page">
+        <div class="grid grid-2">
+          <div><div class="section-head"><h3>分类管理</h3><button class="btn primary">＋ 新建分类</button></div><div class="card table-wrap"><table class="table">
+            <tr><th>名称</th><th>Slug</th><th>文章数</th><th>操作</th></tr>
+            <tr><td>产品设计</td><td>product-design</td><td>8</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>前端开发</td><td>frontend</td><td>11</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>AI 工具</td><td>ai-tools</td><td>7</td><td><button class="btn">编辑</button></td></tr>
+          </table></div></div>
+          <div><div class="section-head"><h3>标签管理</h3><button class="btn primary">＋ 新建标签</button></div><div class="card table-wrap"><table class="table">
+            <tr><th>名称</th><th>Slug</th><th>文章数</th><th>操作</th></tr>
+            <tr><td>PRD</td><td>prd</td><td>5</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>Markdown</td><td>markdown</td><td>6</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>AI</td><td>ai</td><td>7</td><td><button class="btn">编辑</button></td></tr>
+          </table></div></div>
+        </div>
+      </section>
+
+      <section id="trash" class="page">
+        <div class="section-head"><div><h3>回收站</h3><p>文章保留 30 天，恢复后回到草稿状态</p></div></div>
+        <div class="card table-wrap"><table class="table">
+          <tr><th>文章标题</th><th>删除时间</th><th>剩余时间</th><th>操作</th></tr>
+          <tr><td>旧版组件设计记录</td><td>2026-07-20</td><td>22 天</td><td><button class="btn success">恢复</button> <button class="btn danger">永久删除</button></td></tr>
+          <tr><td>测试文章 01</td><td>2026-07-24</td><td>26 天</td><td><button class="btn success">恢复</button> <button class="btn danger">永久删除</button></td></tr>
+        </table></div>
+      </section>
+
+      <section id="settings" class="page">
+        <div class="section-head"><div><h3>站点设置</h3><p>配置站点信息、博主资料和 SEO 默认内容</p></div><button class="btn primary" onclick="alert('设置已保存')">保存设置</button></div>
+        <div class="grid grid-2">
+          <div class="card settings">
+            <div class="field"><label>站点名称</label><input class="input" value="DevSpace"></div>
+            <div class="field"><label>副标题</label><input class="input" value="记录技术，也记录成长"></div>
+            <div class="field"><label>博主姓名</label><input class="input" value="Christina"></div>
+            <div class="field"><label>博主简介</label><textarea class="textarea">软件工程学生，关注产品设计、前端开发与 AI 工具。</textarea></div>
+          </div>
+          <div class="card settings">
+            <div class="field"><label>默认 SEO 标题</label><input class="input" value="DevSpace 技术博客"></div>
+            <div class="field"><label>默认 SEO 描述</label><textarea class="textarea" style="min-height:90px">分享产品设计、前端开发与 AI 工具相关内容。</textarea></div>
+            <div class="switch-row"><span>启用评论审核</span><div class="switch on"></div></div>
+            <div class="switch-row"><span>启用匿名评论</span><div class="switch on"></div></div>
+            <div class="switch-row"><span>启用验证码</span><div class="switch"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="modal" class="modal-mask hidden"><div class="modal"><h3>确认删除文章？</h3><p>文章删除后将进入回收站并保留 30 天，期间可以恢复为草稿。</p><div class="toolbar" style="justify-content:flex-end"><button class="btn" onclick="hideModal()">取消</button><button class="btn danger" onclick="hideModal()">确认删除</button></div></div></div>
+
+<script>
+const titles={dashboard:'数据概览',articles:'文章管理',editor:'文章编辑',comments:'评论审核',taxonomy:'分类与标签',trash:'回收站',settings:'站点设置'};
+function login(){if(!account.value.trim()||!password.value.trim()){alert('请输入账号和密码');return}loginPage.classList.add('hidden');adminApp.classList.remove('hidden')}
+function logout(){adminApp.classList.add('hidden');loginPage.classList.remove('hidden')}
+function openPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelector(`[data-page="${id}"]`).classList.add('active');pageTitle.textContent=titles[id];window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav-item').forEach(x=>x.onclick=()=>openPage(x.dataset.page));
+function showModal(){modal.classList.remove('hidden')}function hideModal(){modal.classList.add('hidden')}
+</script>
+</body>
+</html>
