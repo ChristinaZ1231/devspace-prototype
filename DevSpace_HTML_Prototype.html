@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevSpace HTML Prototype</title>
+  <style>
+    :root{
+      --primary:#6C5CE7;
+      --primary-dark:#4E3BC7;
+      --bg:#F6F7FB;
+      --card:#FFFFFF;
+      --text:#1F2430;
+      --muted:#7B8190;
+      --border:#E7E9F0;
+      --success:#1FBF75;
+      --danger:#EF5B5B;
+      --warning:#F4B740;
+      --sidebar:#171923;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{display:flex;min-height:100vh}
+    .sidebar{
+      width:240px;background:var(--sidebar);color:#fff;padding:24px 18px;position:fixed;inset:0 auto 0 0;
+    }
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:28px;padding:0 8px}
+    .logo{
+      width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#9B8CFF);
+      display:grid;place-items:center;font-weight:800;
+    }
+    .brand h1{font-size:20px;margin:0}
+    .brand small{display:block;color:#AEB3C2;margin-top:2px}
+    .nav-group{margin-top:18px}
+    .nav-title{font-size:12px;color:#7F8698;padding:0 12px 8px}
+    .nav-item{
+      display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#C9CEDA;
+      padding:12px;border-radius:10px;margin:4px 0;text-align:left;
+    }
+    .nav-item:hover,.nav-item.active{background:#2A2E3B;color:#fff}
+    .main{margin-left:240px;width:calc(100% - 240px)}
+    .topbar{
+      height:72px;background:#fff;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10;
+    }
+    .topbar h2{font-size:20px;margin:0}
+    .top-actions{display:flex;align-items:center;gap:12px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#ECE9FF;display:grid;place-items:center;color:var(--primary);font-weight:700}
+    .content{padding:28px}
+    .page{display:none}
+    .page.active{display:block}
+    .grid{display:grid;gap:20px}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;
+      box-shadow:0 6px 18px rgba(25,28,40,.04);
+    }
+    .metric-label{font-size:13px;color:var(--muted)}
+    .metric-value{font-size:30px;font-weight:750;margin-top:10px}
+    .metric-note{font-size:12px;margin-top:8px;color:var(--success)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px}
+    .section-head h3{margin:0;font-size:18px}
+    .btn{
+      border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 14px;border-radius:10px;
+    }
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn.danger{color:var(--danger)}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:14px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    .table th{color:var(--muted);font-weight:600}
+    .tag{display:inline-flex;padding:5px 9px;border-radius:999px;background:#F0EEFF;color:var(--primary);font-size:12px}
+    .status{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px}
+    .status.published{background:#EAFBF3;color:#15965A}
+    .status.draft{background:#FFF5DD;color:#B17A00}
+    .status.offline{background:#F2F3F7;color:#6F7583}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .field{display:flex;flex-direction:column;gap:8px}
+    .field label{font-size:13px;font-weight:600}
+    .input,.textarea,.select{
+      width:100%;border:1px solid var(--border);border-radius:10px;background:#fff;padding:11px 12px;outline:none;
+    }
+    .input:focus,.textarea:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,92,231,.10)}
+    .textarea{min-height:120px;resize:vertical}
+    .editor-layout{display:grid;grid-template-columns:1.4fr .9fr;gap:20px}
+    .editor-box{min-height:420px}
+    .article-preview h1{font-size:34px;margin-bottom:10px}
+    .article-meta{color:var(--muted);font-size:14px}
+    .article-preview p{line-height:1.85}
+    .code{
+      background:#151821;color:#E9ECF4;padding:16px;border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+      overflow:auto;
+    }
+    .hero{
+      background:linear-gradient(135deg,#F0EEFF,#FFFFFF);
+      border:1px solid var(--border);border-radius:20px;padding:38px;display:flex;justify-content:space-between;gap:20px;align-items:center;
+    }
+    .hero h1{font-size:42px;margin:0 0 12px}
+    .hero p{color:var(--muted);line-height:1.7;max-width:620px}
+    .hero-art{width:180px;height:130px;border-radius:24px;background:linear-gradient(135deg,var(--primary),#9D8CFF);position:relative}
+    .hero-art:before,.hero-art:after{content:"";position:absolute;background:#fff;border-radius:12px}
+    .hero-art:before{width:80px;height:14px;left:30px;top:35px;opacity:.95}
+    .hero-art:after{width:115px;height:14px;left:30px;top:65px;opacity:.7}
+    .article-card h4{font-size:17px;margin:10px 0 8px}
+    .article-card p{color:var(--muted);line-height:1.6;font-size:14px}
+    .searchbar{display:flex;gap:10px;margin:22px 0}
+    .searchbar .input{max-width:520px}
+    .comment{padding:14px 0;border-bottom:1px solid var(--border)}
+    .comment strong{display:block;margin-bottom:5px}
+    .comment p{margin:0;color:#515765}
+    .note{background:#FFF9E8;border:1px solid #F6E4A7;padding:12px 14px;border-radius:10px;color:#7C6411;font-size:13px}
+    @media(max-width:1000px){
+      .grid-4,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .editor-layout{grid-template-columns:1fr}
+    }
+    @media(max-width:760px){
+      .sidebar{position:static;width:100%;height:auto}
+      .app{display:block}
+      .main{margin-left:0;width:100%}
+      .nav-group{display:flex;gap:6px;overflow:auto}
+      .nav-title{display:none}
+      .nav-item{white-space:nowrap}
+      .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+      .hero{padding:24px}
+      .hero h1{font-size:30px}
+      .hero-art{display:none}
+      .content{padding:18px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div><h1>DevSpace</h1><small>产品原型</small></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">内容前台</div>
+      <button class="nav-item active" data-page="home">⌂ 博客首页</button>
+      <button class="nav-item" data-page="article">▤ 文章详情</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-title">管理后台</div>
+      <button class="nav-item" data-page="dashboard">◫ 数据概览</button>
+      <button class="nav-item" data-page="articles">✎ 文章管理</button>
+      <button class="nav-item" data-page="editor">＋ 新建文章</button>
+      <button class="nav-item" data-page="comments">☵ 评论管理</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="pageTitle">博客首页</h2>
+      <div class="top-actions">
+        <button class="btn">预览站点</button>
+        <div class="avatar">C</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section id="home" class="page active">
+        <div class="hero">
+          <div>
+            <span class="tag">个人技术博客</span>
+            <h1>记录技术，也记录成长。</h1>
+            <p>DevSpace 是一个面向技术内容创作者的轻量博客系统，支持 Markdown 写作、代码高亮、文章搜索与评论互动。</p>
+            <button class="btn primary" onclick="openPage('article')">开始阅读</button>
+          </div>
+          <div class="hero-art"></div>
+        </div>
+
+        <div class="searchbar">
+          <input class="input" placeholder="搜索文章、分类或标签..." />
+          <button class="btn primary">搜索</button>
+        </div>
+
+        <div class="section-head"><h3>置顶文章</h3><button class="btn">查看全部</button></div>
+        <div class="grid grid-3">
+          <div class="card article-card">
+            <span class="tag">前端开发</span>
+            <h4>从零搭建一个响应式个人博客</h4>
+            <p>介绍页面结构、响应式布局和博客系统的核心设计思路。</p>
+            <small>8 分钟阅读 · 1,286 次阅读</small>
+          </div>
+          <div class="card article-card">
+            <span class="tag">产品设计</span>
+            <h4>如何写一份清晰可执行的 PRD</h4>
+            <p>从产品目标、用户流程、功能规则到验收标准的完整拆解。</p>
+            <small>12 分钟阅读 · 932 次阅读</small>
+          </div>
+          <div class="card article-card">
+            <span class="tag">AI 工具</span>
+            <h4>用 AI 提高技术写作效率</h4>
+            <p>合理使用摘要生成、标签推荐和内容检查能力。</p>
+            <small>6 分钟阅读 · 756 次阅读</small>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>最新文章</h3></div>
+        <div class="card">
+          <table class="table">
+            <tr><th>文章</th><th>分类</th><th>发布时间</th><th>阅读量</th></tr>
+            <tr><td>Markdown 技术写作入门</td><td><span class="tag">写作</span></td><td>2026-07-27</td><td>328</td></tr>
+            <tr><td>前端页面性能优化基础</td><td><span class="tag">前端</span></td><td>2026-07-24</td><td>517</td></tr>
+            <tr><td>产品需求中的异常状态设计</td><td><span class="tag">产品</span></td><td>2026-07-20</td><td>412</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section id="article" class="page">
+        <div class="card article-preview">
+          <span class="tag">产品设计</span>
+          <h1>如何写一份清晰可执行的 PRD</h1>
+          <div class="article-meta">Christina · 2026-07-27 · 12 分钟阅读 · 932 次阅读</div>
+          <p>一份好的 PRD 不只是功能清单，它需要让产品、设计、研发和测试对同一个需求形成一致理解。</p>
+          <h2>1. 明确产品目标</h2>
+          <p>先说明产品解决什么问题、服务哪些用户，以及 MVP 阶段需要验证什么。目标要尽可能具体，并能够通过指标衡量。</p>
+          <h2>2. 描述用户流程</h2>
+          <p>用户流程可以帮助团队快速理解用户从进入产品到完成任务的全过程，也可以提前发现缺失页面和异常状态。</p>
+          <div class="code">function publishArticle(article) {
+  if (!article.title || !article.content) {
+    return "发布失败：请完善必填内容";
+  }
+  return "发布成功";
+}</div>
+          <h2>3. 定义验收标准</h2>
+          <p>验收标准需要明确什么情况下功能可以视为完成，避免研发完成后因为理解差异反复修改。</p>
+        </div>
+
+        <div class="section-head"><h3>评论</h3></div>
+        <div class="card">
+          <div class="comment"><strong>Alex</strong><p>这篇文章把 PRD 的重点讲得很清楚。</p></div>
+          <div class="comment"><strong>Mei</strong><p>希望后面可以补一篇原型设计的内容。</p></div>
+          <div class="field" style="margin-top:18px">
+            <label>发表评论</label>
+            <textarea class="textarea" placeholder="输入评论内容，提交后将进入审核"></textarea>
+            <button class="btn primary" style="align-self:flex-start">提交评论</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="page">
+        <div class="grid grid-4">
+          <div class="card"><div class="metric-label">近 7 日 PV</div><div class="metric-value">3,286</div><div class="metric-note">↑ 12.6%</div></div>
+          <div class="card"><div class="metric-label">近 7 日 UV</div><div class="metric-value">1,428</div><div class="metric-note">↑ 8.2%</div></div>
+          <div class="card"><div class="metric-label">已发布文章</div><div class="metric-value">26</div><div class="metric-note">本月新增 4 篇</div></div>
+          <div class="card"><div class="metric-label">待审核评论</div><div class="metric-value">8</div><div class="metric-note" style="color:var(--warning)">需要处理</div></div>
+        </div>
+
+        <div class="section-head"><h3>热门文章</h3><button class="btn">近 30 日</button></div>
+        <div class="card">
+          <table class="table">
+            <tr><th>排名</th><th>文章</th><th>阅读量</th><th>评论</th></tr>
+            <tr><td>1</td><td>如何写一份清晰可执行的 PRD</td><td>932</td><td>18</td></tr>
+            <tr><td>2</td><td>从零搭建一个响应式个人博客</td><td>821</td><td>12</td></tr>
+            <tr><td>3</td><td>用 AI 提高技术写作效率</td><td>756</td><td>9</td></tr>
+          </table>
+        </div>
+
+        <div class="section-head"><h3>AI 使用情况</h3></div>
+        <div class="grid grid-3">
+          <div class="card"><div class="metric-label">摘要生成</div><div class="metric-value">42</div></div>
+          <div class="card"><div class="metric-label">标签推荐</div><div class="metric-value">37</div></div>
+          <div class="card"><div class="metric-label">AI 采用率</div><div class="metric-value">62%</div></div>
+        </div>
+      </section>
+
+      <section id="articles" class="page">
+        <div class="section-head">
+          <div><h3>文章管理</h3><small style="color:var(--muted)">管理文章状态、分类和发布时间</small></div>
+          <button class="btn primary" onclick="openPage('editor')">＋ 新建文章</button>
+        </div>
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:14px">
+            <input class="input" style="max-width:260px" placeholder="搜索文章标题" />
+            <select class="select" style="width:150px"><option>全部状态</option><option>已发布</option><option>草稿</option><option>已下线</option></select>
+            <select class="select" style="width:150px"><option>全部分类</option><option>产品设计</option><option>前端开发</option><option>AI 工具</option></select>
+          </div>
+          <table class="table">
+            <tr><th>标题</th><th>状态</th><th>分类</th><th>更新时间</th><th>操作</th></tr>
+            <tr><td>如何写一份清晰可执行的 PRD</td><td><span class="status published">已发布</span></td><td>产品设计</td><td>2026-07-27</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>Markdown 技术写作入门</td><td><span class="status draft">草稿</span></td><td>技术写作</td><td>2026-07-26</td><td><button class="btn">编辑</button></td></tr>
+            <tr><td>旧版博客迁移记录</td><td><span class="status offline">已下线</span></td><td>开发日志</td><td>2026-07-18</td><td><button class="btn">编辑</button></td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section id="editor" class="page">
+        <div class="section-head">
+          <div><h3>新建文章</h3><small style="color:var(--muted)">支持 Markdown 编辑、自动保存和 AI 辅助</small></div>
+          <div class="toolbar">
+            <button class="btn">保存草稿</button>
+            <button class="btn">预览</button>
+            <button class="btn primary" onclick="alert('发布校验通过，文章已发布')">发布文章</button>
+          </div>
+        </div>
+
+        <div class="editor-layout">
+          <div class="card">
+            <div class="field"><label>文章标题</label><input class="input" value="如何写一份清晰可执行的 PRD" /></div>
+            <div class="field" style="margin-top:16px"><label>摘要</label><textarea class="textarea">从产品目标、用户流程、功能规则到验收标准，拆解一份可执行 PRD 的核心结构。</textarea></div>
+            <div class="toolbar" style="margin:16px 0">
+              <button class="btn" onclick="document.getElementById('aiNote').style.display='block'">✨ AI 生成摘要</button>
+              <button class="btn" onclick="document.getElementById('aiNote').style.display='block'">✨ AI 推荐标签</button>
+            </div>
+            <div id="aiNote" class="note" style="display:none;margin-bottom:16px">AI 已生成建议结果，确认后才会写入文章字段。</div>
+            <div class="field"><label>Markdown 正文</label><textarea class="textarea editor-box"># 如何写一份清晰可执行的 PRD
+
+一份好的 PRD 不只是功能清单，它需要让产品、设计、研发和测试形成一致理解。
+
+## 1. 明确产品目标
+
+说明产品解决什么问题、服务哪些用户，以及 MVP 阶段需要验证什么。
+
+## 2. 描述用户流程
+
+通过流程图说明用户完成核心任务的全过程。</textarea></div>
+            <div style="color:var(--muted);font-size:12px;margin-top:10px">已自动保存 · 13:24</div>
+          </div>
+
+          <div class="card">
+            <div class="field"><label>Slug</label><input class="input" value="how-to-write-a-prd" /></div>
+            <div class="field" style="margin-top:14px"><label>分类</label><select class="select"><option>产品设计</option><option>前端开发</option><option>AI 工具</option></select></div>
+            <div class="field" style="margin-top:14px"><label>标签</label><input class="input" value="PRD, 产品经理, 需求分析" /></div>
+            <div class="field" style="margin-top:14px"><label>封面图</label><button class="btn">上传图片</button></div>
+            <div class="field" style="margin-top:14px"><label>SEO 标题</label><input class="input" value="如何写一份清晰可执行的 PRD" /></div>
+            <div class="field" style="margin-top:14px"><label>SEO 描述</label><textarea class="textarea" style="min-height:90px">学习 PRD 的核心结构、功能规则和验收标准。</textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="comments" class="page">
+        <div class="section-head"><h3>评论管理</h3></div>
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:14px">
+            <select class="select" style="width:150px"><option>待审核</option><option>已通过</option><option>已拒绝</option><option>垃圾评论</option></select>
+            <input class="input" style="max-width:240px" placeholder="搜索昵称或评论内容" />
+          </div>
+          <table class="table">
+            <tr><th>评论内容</th><th>昵称</th><th>所属文章</th><th>时间</th><th>操作</th></tr>
+            <tr><td>这篇文章把重点讲得很清楚。</td><td>Alex</td><td>如何写一份清晰可执行的 PRD</td><td>13:12</td><td><button class="btn primary">通过</button> <button class="btn danger">拒绝</button></td></tr>
+            <tr><td>期待后续原型设计教程。</td><td>Mei</td><td>如何写一份清晰可执行的 PRD</td><td>12:48</td><td><button class="btn primary">通过</button> <button class="btn danger">拒绝</button></td></tr>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const titles = {
+    home:'博客首页',
+    article:'文章详情',
+    dashboard:'数据概览',
+    articles:'文章管理',
+    editor:'新建文章',
+    comments:'评论管理'
+  };
+
+  function openPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector(`[data-page="${id}"]`)?.classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[id];
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click',()=>openPage(item.dataset.page));
+  });
+</script>
+</body>
+</html>
